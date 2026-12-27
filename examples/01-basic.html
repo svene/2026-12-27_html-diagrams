@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basic service landscape</title>
+<link rel="stylesheet" href="page.css">
+<script src="../service-landscape.js" defer></script>
+</head>
+<body>
+<h1>Basic: one topic, two consumers</h1>
+<p>Each topic is written once, however many services produce or consume it.</p>
+
+<service-landscape>
+  <micro-service id="order" name="Order" note="Quarkus">
+    <rest-endpoint method="POST" path="/orders"></rest-endpoint>
+    <rest-endpoint method="GET" path="/orders/{id}"></rest-endpoint>
+    <rest-endpoint method="DELETE" path="/orders/{id}"></rest-endpoint>
+  </micro-service>
+
+  <micro-service id="payment" name="Payment">
+    <rest-endpoint method="GET" path="/payments/{id}"></rest-endpoint>
+  </micro-service>
+
+  <micro-service id="inventory" name="Inventory">
+    <rest-endpoint method="GET" path="/stock/{sku}"></rest-endpoint>
+    <rest-endpoint method="PUT" path="/stock/{sku}"></rest-endpoint>
+  </micro-service>
+
+  <micro-service id="shipping" name="Shipping">
+    <rest-endpoint method="GET" path="/shipments/{id}"></rest-endpoint>
+  </micro-service>
+
+  <kafka-topic name="order.created" from="order" to="payment inventory"></kafka-topic>
+  <kafka-topic name="payment.completed" from="payment" to="shipping"></kafka-topic>
+</service-landscape>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparison: the articles' CSS-only connectors</title>
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#b4540a, #f0a35e); --t: 2px; }
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 2rem; max-width: 1100px;
+         background: light-dark(#f7f8fa, #15181d); color: light-dark(#1c2330, #e4e8ee); }
+  .diagram { position: relative; display: grid; grid-template-columns: repeat(3, 160px);
+             column-gap: 190px; row-gap: 40px; margin-block: 2rem; }
+  .svc { padding: 1.2rem 1rem; border: 1px solid light-dark(#aab3c0, #566070); border-radius: 8px;
+         background: light-dark(#fff, #20252d); font-weight: 600; anchor-name: var(--name); }
+
+  /* Article 1 + 3: one box per relative position (a,b,c,d), spanned between two anchors.
+     "Static connection": always right side of --x to left side of --y. */
+  .link > * { position: absolute; container-type: size; pointer-events: none;
+    --_x: calc(anchor(var(--x) inside) + anchor-size(var(--x)) / 2);
+    --_y: calc(anchor(var(--y) inside) + anchor-size(var(--y)) / 2); }
+  .link :is(a, b) { top: var(--_x); bottom: var(--_y); }
+  .link :is(c, d) { top: var(--_y); bottom: var(--_x); scale: 1 -1; }
+  .link :is(a, c) { left: anchor(var(--x) outside); right: anchor(var(--y) outside); }
+  .link :is(b, d) { left: anchor(var(--y) inside); right: anchor(var(--x) inside); }
+
+  /* Article 2: the visible line is a border bent by border-shape. */
+  .link > *::before { content: ""; position: absolute; inset: calc(-1 * var(--t));
+    border: var(--t) solid var(--line);
+    display: if(style(calc(sign(1cqw) * sign(1cqh)) = 0): none; else: block);
+    border-shape: shape(from 0 0, curve to 50% 50% with 60px 0, smooth to 100% 100%) padding-box; }
+  .link :is(b, d)::before {
+    border-shape: shape(from 100% 0, curve to 50% 50% with calc(100% + 60px) 0, smooth to 0 100%) padding-box; }
+
+  /* Arrowhead and topic label, each anchored on its own. */
+  .link::before { content: ""; position: absolute; right: anchor(var(--y) left); top: calc(anchor(var(--y) center) - 5px);
+    border: 5px solid transparent; border-left: 9px solid var(--line); border-right: 0; }
+  .link::after { content: var(--topic); position: absolute; left: calc(anchor(var(--x) right) + 8px);
+    top: calc(anchor(var(--x) center) - 1.6em); font: 11px ui-monospace, monospace; }
+
+  .unsupported { display: none; padding: 1rem; border: 2px solid #c22; }
+  @supports not (border-shape: circle()) { .unsupported { display: block; } }
+</style>
+</head>
+<body>
+<h1>Comparison: the articles' CSS-only connectors</h1>
+<p>No JavaScript. Anchor positioning finds the two boxes, <code>border-shape</code> draws the curve.
+   Shown here to explain why the <code>&lt;service-landscape&gt;</code> component draws its lines differently.</p>
+<p class="unsupported">This browser does not support <code>border-shape</code>, so the lines below are wrong or missing.</p>
+
+<div class="diagram">
+  <div class="svc" style="--name:--order; grid-area:1/1">Order</div>
+  <div class="svc" style="--name:--stock; grid-area:1/2">Inventory</div>
+  <div class="svc" style="--name:--pay;   grid-area:2/2">Payment</div>
+  <div class="svc" style="--name:--ship;  grid-area:1/3">Shipping</div>
+  <div class="svc" style="--name:--mail;  grid-area:3/3">Notification</div>
+
+  <div class="link" style="--x:--order; --y:--pay;   --topic:'order.created'"><a></a><b></b><c></c><d></d></div>
+  <div class="link" style="--x:--order; --y:--stock; --topic:''"><a></a><b></b><c></c><d></d></div>
+  <div class="link" style="--x:--pay;   --y:--ship;  --topic:'payment.completed'"><a></a><b></b><c></c><d></d></div>
+  <div class="link" style="--x:--order; --y:--mail;  --topic:''"><a></a><b></b><c></c><d></d></div>
+</div>
+
+<p>Two things go wrong here, even in Chrome:</p>
+<ul>
+  <li><strong>Order → Inventory has no line.</strong> The boxes are level, so the area between them has no height,
+      and the technique hides areas without height.</li>
+  <li><strong>Order → Notification runs through Payment.</strong> CSS only knows the two ends of a line, not the boxes in between.</li>
+</ul>
+</body>
+</html>

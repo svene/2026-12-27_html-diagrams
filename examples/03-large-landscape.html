@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webshop: full landscape</title>
+<link rel="stylesheet" href="page.css">
+<script src="../service-landscape.js" defer></script>
+</head>
+<body>
+<h1>Webshop: full landscape</h1>
+<p>Hover over a service, a topic or a line (or use the Tab key) to see only its connections.</p>
+<p>
+  <label><input type="checkbox" checked onchange="document.querySelector('service-landscape').toggleAttribute('compact', !this.checked)"> REST endpoints</label>
+  <label><input type="checkbox" checked onchange="document.querySelector('service-landscape').toggleAttribute('fit', this.checked)"> Fit to window</label>
+</p>
+
+<service-landscape fit>
+  <micro-service id="customer" name="Customer" note="Team Identity">
+    <rest-endpoint method="POST" path="/customers"></rest-endpoint>
+    <rest-endpoint method="GET" path="/customers/{id}"></rest-endpoint>
+    <rest-endpoint method="PUT" path="/customers/{id}/address"></rest-endpoint>
+  </micro-service>
+  <micro-service id="catalog" name="Catalog" note="Team Assortment">
+    <rest-endpoint method="GET" path="/products"></rest-endpoint>
+    <rest-endpoint method="GET" path="/products/{sku}"></rest-endpoint>
+    <rest-endpoint method="PUT" path="/products/{sku}"></rest-endpoint>
+  </micro-service>
+  <micro-service id="pricing" name="Pricing" note="Team Assortment">
+    <rest-endpoint method="GET" path="/prices/{sku}"></rest-endpoint>
+  </micro-service>
+  <micro-service id="search" name="Search" note="Team Discovery">
+    <rest-endpoint method="GET" path="/search?q="></rest-endpoint>
+  </micro-service>
+  <micro-service id="cart" name="Cart" note="Team Checkout">
+    <rest-endpoint method="GET" path="/carts/{id}"></rest-endpoint>
+    <rest-endpoint method="POST" path="/carts/{id}/items"></rest-endpoint>
+    <rest-endpoint method="POST" path="/carts/{id}/checkout"></rest-endpoint>
+  </micro-service>
+  <micro-service id="order" name="Order" note="Team Checkout">
+    <rest-endpoint method="GET" path="/orders"></rest-endpoint>
+    <rest-endpoint method="GET" path="/orders/{id}"></rest-endpoint>
+    <rest-endpoint method="DELETE" path="/orders/{id}"></rest-endpoint>
+  </micro-service>
+  <micro-service id="payment" name="Payment" note="Team Finance">
+    <rest-endpoint method="GET" path="/payments/{id}"></rest-endpoint>
+    <rest-endpoint method="POST" path="/refunds"></rest-endpoint>
+  </micro-service>
+  <micro-service id="inventory" name="Inventory" note="Team Logistics">
+    <rest-endpoint method="GET" path="/stock/{sku}"></rest-endpoint>
+  </micro-service>
+  <micro-service id="shipping" name="Shipping" note="Team Logistics">
+    <rest-endpoint method="GET" path="/shipments/{id}"></rest-endpoint>
+  </micro-service>
+  <micro-service id="invoice" name="Invoice" note="Team Finance">
+    <rest-endpoint method="GET" path="/invoices/{id}"></rest-endpoint>
+  </micro-service>
+  <micro-service id="notification" name="Notification" note="no REST API"></micro-service>
+  <micro-service id="warehouse" name="Data warehouse" note="external" external></micro-service>
+
+  <kafka-topic name="customer.changed" from="customer" to="order notification"></kafka-topic>
+  <kafka-topic name="product.changed" from="catalog" to="pricing search"></kafka-topic>
+  <kafka-topic name="price.changed" from="pricing" to="search cart"></kafka-topic>
+  <kafka-topic name="cart.checked-out" from="cart" to="order"></kafka-topic>
+  <kafka-topic name="order.created" from="order" to="payment inventory warehouse"></kafka-topic>
+  <kafka-topic name="payment.completed" from="payment" to="order shipping invoice"></kafka-topic>
+  <kafka-topic name="stock.changed" from="inventory" to="search shipping"></kafka-topic>
+  <kafka-topic name="shipment.sent" from="shipping" to="notification warehouse"></kafka-topic>
+  <kafka-topic name="invoice.issued" from="invoice" to="notification"></kafka-topic>
+</service-landscape>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order saga: events that flow back</title>
+<link rel="stylesheet" href="page.css">
+<script src="../service-landscape.js" defer></script>
+</head>
+<body>
+<h1>Order saga: events that flow back</h1>
+<p>Payment and Inventory report back to Order, so the graph has cycles. Order also consumes its own retry topic.
+   A dot marks the producer, an arrowhead the consumer.</p>
+
+<service-landscape>
+  <micro-service id="order" name="Order" note="saga coordinator">
+    <rest-endpoint method="POST" path="/orders"></rest-endpoint>
+    <rest-endpoint method="GET" path="/orders/{id}"></rest-endpoint>
+    <rest-endpoint method="PATCH" path="/orders/{id}"></rest-endpoint>
+  </micro-service>
+
+  <micro-service id="payment" name="Payment">
+    <rest-endpoint method="GET" path="/payments/{id}"></rest-endpoint>
+    <rest-endpoint method="POST" path="/refunds"></rest-endpoint>
+  </micro-service>
+
+  <micro-service id="inventory" name="Inventory">
+    <rest-endpoint method="GET" path="/stock/{sku}"></rest-endpoint>
+  </micro-service>
+
+  <micro-service id="shipping" name="Shipping">
+    <rest-endpoint method="GET" path="/shipments/{id}"></rest-endpoint>
+  </micro-service>
+
+  <kafka-topic name="order.created" from="order" to="payment inventory"></kafka-topic>
+  <kafka-topic name="order.retry" from="order" to="order"></kafka-topic>
+  <kafka-topic name="payment.completed" from="payment" to="order shipping"></kafka-topic>
+  <kafka-topic name="stock.rejected" from="inventory" to="order"></kafka-topic>
+  <kafka-topic name="shipment.sent" from="shipping" to="order"></kafka-topic>
+</service-landscape>
+</body>
+</html>
