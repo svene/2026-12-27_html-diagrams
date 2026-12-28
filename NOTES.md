@@ -1,6 +1,6 @@
 # Notes for extending this
 
-Usage and the comparison with the articles are in `README.md`. This file is about the inside of `lib/microservice-landscape.js`.
+Usage and the comparison with the articles are in `LANDSCAPE.md`. This file is about the inside of `lib/microservice-landscape.js`.
 
 ## How it works
 
@@ -26,7 +26,7 @@ Layout steps, in order:
 - **Topics are nodes in the layout**, not labels on lines. Labels therefore never overlap, and fan-out, backward events and
   self-consumption need no special cases.
 - **Lanes are nodes too.** This is what keeps lines out of boxes. Curves are drawn only in the gaps between columns.
-- **SVG instead of `border-shape`**: see README. Worth reconsidering only if CSS can route around boxes one day.
+- **SVG instead of `border-shape`**: see `LANDSCAPE.md`. Worth reconsidering only if CSS can route around boxes one day.
 - **Classic script, not a module**: Chrome blocks module scripts on `file://`.
 
 ## Pitfalls

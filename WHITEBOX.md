@@ -1,11 +1,10 @@
 # Microservice whitebox diagrams in HTML
 
-For several microservices and the topics between them, see [README.md](README.md).
+Part of the [microservice diagrams](README.md). For several microservices and the topics between them, see
+[LANDSCAPE.md](LANDSCAPE.md).
 
 Custom elements for drawing the inside of one microservice: incoming ports on its left edge, outgoing ports on its
 right edge, and the parts between them that carry the data from one side to the other.
-One file (`lib/microservice-whitebox.js`), no dependencies, no build step. It is independent of `lib/microservice-landscape.js`; both
-can be used on the same page.
 
 ```html
 <script src="lib/microservice-whitebox.js" defer></script>
@@ -24,9 +23,6 @@ can be used on the same page.
 
 You describe what leads where with `to`; positions and lines are computed. Changing the HTML at runtime redraws the
 diagram. Hover or Tab highlights everything that leads to a box and everything it leads to.
-
-Optional: `lib/microservice-page.css` styles the page around the diagrams (font, margins, light and dark). The diagrams
-themselves don't need it; their styles are in the script.
 
 ## Elements
 
@@ -71,7 +67,8 @@ Light and dark follow the page's `color-scheme`.
 
 ## Notes for extending
 
-- The layout started as a copy of the one in `lib/microservice-landscape.js` (see `NOTES.md`). A fix in one may be needed in the other.
+- The layout started as a copy of the one in `lib/microservice-landscape.js` (see [NOTES.md](NOTES.md)).
+  A fix in one may be needed in the other.
 - What differs: fixed outer columns for topics, systems and ports; the border runs through the middle of the port columns.
 - Run `node test/whitebox-layout-fuzz.mjs` after every layout change. It finds the layout code through the
   `const PORT_SPACING` line and the "Elements" divider comment, so keep those two.
