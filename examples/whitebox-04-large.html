@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inventory service: larger example</title>
-<link rel="stylesheet" href="microservice-page.css">
-<script src="../microservice-diagram.js" defer></script>
+<link rel="stylesheet" href="../lib/microservice-page.css">
+<script src="../lib/microservice-whitebox.js" defer></script>
 </head>
 <body>
 <h1>Inventory service: larger example</h1>
 <p>Hover over a port to see which parts and outbound ports it reaches, or over an outbound port to see what leads to it.
    Two cron jobs outside the service call its REST endpoints; one of them calls two.</p>
 <p>
-  <label><input type="checkbox" checked onchange="document.querySelector('microservice-diagram').toggleAttribute('fit', this.checked)"> Fit to window</label>
+  <label><input type="checkbox" checked onchange="document.querySelector('microservice-whitebox').toggleAttribute('fit', this.checked)"> Fit to window</label>
 </p>
 
-<microservice-diagram name="Inventory" note="Team Logistics, Quarkus" fit>
+<microservice-whitebox name="Inventory" note="Team Logistics, Quarkus" fit>
   <inbound-rest method="GET" path="/stock/{sku}" to="stock-resource"></inbound-rest>
   <inbound-rest method="PUT" path="/stock/{sku}" to="stock-resource"></inbound-rest>
   <inbound-rest method="POST" path="/reservations" to="reservation-resource"></inbound-rest>
@@ -52,6 +52,6 @@
   <outbound-kafka id="stock-rejected" topic="stock.rejected"></outbound-kafka>
   <outbound-rest id="purchase" method="POST" path="/purchase-orders" system="Supplier gateway"></outbound-rest>
   <outbound-port id="report" type="S3" name="stocktake.csv" system="Reports bucket"></outbound-port>
-</microservice-diagram>
+</microservice-whitebox>
 </body>
 </html>

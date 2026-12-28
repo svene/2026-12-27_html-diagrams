@@ -1,8 +1,8 @@
-// Runs the layout on random landscapes and checks the result.   node test/layout-fuzz.mjs
+// Runs the layout on random landscapes and checks the result.   node test/landscape-layout-fuzz.mjs
 // Checks: boxes don't overlap, no line runs through a box, lines end on their service,
 // no line is missing, duplicated or doubles back.
 import fs from 'node:fs';
-const src=fs.readFileSync(new URL('../service-landscape.js',import.meta.url),'utf8');
+const src=fs.readFileSync(new URL('../lib/microservice-landscape.js',import.meta.url),'utf8');
 // The layout is private to the script, so cut it out between these two markers.
 const body=src.slice(src.indexOf("const PORT_SPACING"),src.indexOf("  // ───────────────────────────── Elements"));
 const layout=new Function(body+';return layout')();

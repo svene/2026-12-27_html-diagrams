@@ -1,6 +1,0 @@
-:root { color-scheme: light dark; }
-body { margin: 0; font: 15px/1.55 system-ui, sans-serif; background: light-dark(#f6f7f9, #14181e); color: light-dark(#1b2430, #e3e8ef); }
-body > :not(service-landscape) { margin-inline: 24px; max-width: 75ch; }
-h1 { font-size: 1.4rem; margin-block: 24px 4px; }
-p { margin-block: 4px 8px; }
-label { margin-right: 1.5em; }

@@ -1,12 +1,14 @@
-# Service landscape diagrams in HTML
+# Microservice landscape diagrams in HTML
+
+For the inside of a single microservice, see [WHITEBOX.md](WHITEBOX.md).
 
 Custom elements for drawing microservices, their REST endpoints and the Kafka topics that connect them.
-One file (`service-landscape.js`), no dependencies, no build step. Pages work when opened directly from disk.
+One file (`lib/microservice-landscape.js`), no dependencies, no build step. Pages work when opened directly from disk.
 
 ```html
-<script src="service-landscape.js" defer></script>
+<script src="lib/microservice-landscape.js" defer></script>
 
-<service-landscape>
+<microservice-landscape>
   <micro-service id="order" name="Order" note="Team Checkout">
     <rest-endpoint method="POST" path="/orders"></rest-endpoint>
   </micro-service>
@@ -14,17 +16,20 @@ One file (`service-landscape.js`), no dependencies, no build step. Pages work wh
   <micro-service id="inventory" name="Inventory"></micro-service>
 
   <kafka-topic name="order.created" from="order" to="payment inventory"></kafka-topic>
-</service-landscape>
+</microservice-landscape>
 ```
 
 You describe what is connected; positions and lines are computed. Changing the HTML at runtime redraws the diagram.
 A dot marks the producer, an arrowhead the consumer. Hover or Tab highlights the connections of a service or topic.
 
+Optional: `lib/microservice-page.css` styles the page around the diagrams (font, margins, light and dark). The diagrams
+themselves don't need it; their styles are in the script.
+
 ## Elements
 
 | Element | Attribute | Meaning |
 |---|---|---|
-| `service-landscape` | `compact` | hide the REST endpoints |
+| `microservice-landscape` | `compact` | hide the REST endpoints |
 | | `fit` | shrink to the available width (otherwise it scrolls) |
 | `micro-service` | `id` | required, referenced by topics |
 | | `name`, `note` | title and small line below it (team, technology, ...) |
@@ -37,15 +42,15 @@ A dot marks the producer, an arrowhead the consumer. Hover or Tab highlights the
 Unknown ids in `from`/`to` are reported above the diagram. The order of the services in the HTML matters when there are
 cycles: the service listed first ends up further left.
 
-Colours and fonts are CSS custom properties, set on `service-landscape` or any ancestor: `--sl-kafka`, `--sl-box`, `--sl-border`,
-`--sl-text`, `--sl-muted`, `--sl-background`, `--sl-font`, `--sl-mono`. Light and dark follow the page's `color-scheme`.
+Colours and fonts are CSS custom properties, set on `microservice-landscape` or any ancestor: `--ml-kafka`, `--ml-box`, `--ml-border`,
+`--ml-text`, `--ml-muted`, `--ml-background`, `--ml-font`, `--ml-mono`. Light and dark follow the page's `color-scheme`.
 
 ## Examples
 
-- `examples/01-basic.html`: one topic with two consumers
-- `examples/02-order-saga.html`: events flowing back, and a service consuming its own topic
-- `examples/03-large-landscape.html`: 12 services and 9 topics, with toggles for `compact` and `fit`
-- `examples/04-css-only-connectors.html`: the articles' technique, for comparison (Chrome/Edge)
+- `examples/landscape-01-basic.html`: one topic with two consumers
+- `examples/landscape-02-order-saga.html`: events flowing back, and a service consuming its own topic
+- `examples/landscape-03-large-landscape.html`: 12 services and 9 topics, with toggles for `compact` and `fit`
+- `examples/landscape-04-css-only-connectors.html`: the articles' technique, for comparison (Chrome/Edge)
 
 ## What the articles do, and what is used here
 

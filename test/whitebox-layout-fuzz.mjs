@@ -1,9 +1,9 @@
-// Runs the layout on random microservices and checks the result.   node test/microservice-layout-fuzz.mjs
+// Runs the layout on random microservices and checks the result.   node test/whitebox-layout-fuzz.mjs
 // Checks: boxes don't overlap, no line runs through a box, lines end on their boxes, no line is missing,
 // duplicated or doubles back, ports sit on the border, parts are inside it, topics and systems outside.
 import fs from 'node:fs';
 
-const src = fs.readFileSync(new URL('../microservice-diagram.js', import.meta.url), 'utf8');
+const src = fs.readFileSync(new URL('../lib/microservice-whitebox.js', import.meta.url), 'utf8');
 // The layout is private to the script, so cut it out between these two markers.
 const start = src.indexOf('const PORT_SPACING'), end = src.indexOf('  // ───────────────────────────── Elements');
 if (start < 0 || end < 0) throw new Error('Layout markers not found');

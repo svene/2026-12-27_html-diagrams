@@ -1,6 +1,6 @@
 # Notes for extending this
 
-Usage and the comparison with the articles are in `README.md`. This file is about the inside of `service-landscape.js`.
+Usage and the comparison with the articles are in `README.md`. This file is about the inside of `lib/microservice-landscape.js`.
 
 ## How it works
 
@@ -39,9 +39,9 @@ Layout steps, in order:
 
 ## Testing
 
-- `node test/layout-fuzz.mjs` after every layout change. It finds the layout code through the `const PORT_SPACING` line and
+- `node test/landscape-layout-fuzz.mjs` after every layout change. It finds the layout code through the `const PORT_SPACING` line and
   the "Elements" divider comment, so keep those two.
-- Then look at examples 01 to 03 in Chrome and Firefox. Safari is untested.
+- Then look at examples landscape-01 to landscape-03 in Chrome and Firefox. Safari is untested.
 - Headless Chrome with `--virtual-time-budget` can miss redraws after the first one. Test live changes in real time.
 
 ## Known limits

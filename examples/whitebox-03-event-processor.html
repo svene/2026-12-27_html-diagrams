@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shipment tracker: Kafka only, with a retry loop</title>
-<link rel="stylesheet" href="microservice-page.css">
-<script src="../microservice-diagram.js" defer></script>
+<link rel="stylesheet" href="../lib/microservice-page.css">
+<script src="../lib/microservice-whitebox.js" defer></script>
 </head>
 <body>
 <h1>Shipment tracker: Kafka only, with a retry loop</h1>
 <p>No REST endpoints. RetryHandler sends failed events back to Enricher, so one line runs backwards.
    Events that keep failing go to a dead-letter topic. DelayDetector is started by a timer inside the service.</p>
 
-<microservice-diagram name="Shipment tracker" note="Team Logistics">
+<microservice-whitebox name="Shipment tracker" note="Team Logistics">
   <inbound-kafka topic="shipment.sent" note="group tracker" to="parser"></inbound-kafka>
   <inbound-kafka topic="carrier.scan" note="group tracker" to="parser"></inbound-kafka>
   <inbound-port type="timer" name="every 5 min" to="delays"></inbound-port>
@@ -27,6 +27,6 @@
   <outbound-kafka id="status" topic="shipment.status"></outbound-kafka>
   <outbound-kafka id="delayed" topic="shipment.delayed"></outbound-kafka>
   <outbound-kafka id="dead" topic="shipment.dead-letter"></outbound-kafka>
-</microservice-diagram>
+</microservice-whitebox>
 </body>
 </html>
