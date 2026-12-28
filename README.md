@@ -22,10 +22,15 @@ Copy the folder `lib` and import what the page needs:
   of the diagrams themselves are in the scripts.
 - No dependencies, no build step. Pages work when opened directly from disk.
 
+## Diagrams from existing code
+
+A skill for Claude Code draws the diagrams from the code of a Quarkus or TTA project: see [SKILLS.md](SKILLS.md).
+
 ## Folders
 
 - `lib`: the scripts and the page stylesheet
 - `examples`: example pages, `landscape-*.html` and `whitebox-*.html`; open them in a browser
+- `skills`: the skill that draws diagrams from code
 - `test`: layout tests, run with `node test/landscape-layout-fuzz.mjs` and `node test/whitebox-layout-fuzz.mjs`
 
 To change the scripts themselves, see [NOTES.md](NOTES.md).

@@ -129,5 +129,7 @@ Known limits:
 - Landscape: grouping or colouring services by team or domain.
 - Whitebox: grouping parts, for example by layer or module.
 - Both: extra topic details such as schema, partitions or dead-letter topics.
-- Both: generating the HTML from real sources (AsyncAPI, OpenAPI, application configuration).
+- Both: generating the HTML with a program from real sources (AsyncAPI, OpenAPI, application configuration). The skill in
+  `skills` does it by reading the code.
+- Skill: a reference for Spring.
 - Both: top-to-bottom layout, zoom and pan, SVG or PNG export.
