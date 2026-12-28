@@ -28,4 +28,4 @@ Copy the folder `lib` and import what the page needs:
 - `examples`: example pages, `landscape-*.html` and `whitebox-*.html`; open them in a browser
 - `test`: layout tests, run with `node test/landscape-layout-fuzz.mjs` and `node test/whitebox-layout-fuzz.mjs`
 
-To change the scripts themselves, see [NOTES.md](NOTES.md) (landscape) and the end of [WHITEBOX.md](WHITEBOX.md).
+To change the scripts themselves, see [NOTES.md](NOTES.md).

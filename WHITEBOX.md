@@ -65,12 +65,4 @@ Light and dark follow the page's `color-scheme`.
 - `examples/whitebox-03-event-processor.html`: Kafka only, with a retry loop and a dead-letter topic
 - `examples/whitebox-04-large.html`: 13 parts and 16 ports, cron jobs that call REST endpoints, with `fit`
 
-## Notes for extending
-
-- The layout started as a copy of the one in `lib/microservice-landscape.js` (see [NOTES.md](NOTES.md)).
-  A fix in one may be needed in the other.
-- What differs: fixed outer columns for topics, systems and ports; the border runs through the middle of the port columns.
-- Run `node test/whitebox-layout-fuzz.mjs` after every layout change. It finds the layout code through the
-  `const PORT_SPACING` line and the "Elements" divider comment, so keep those two.
-- New attributes must be added to `attributeFilter` in `connectedCallback`, or live edits won't redraw.
-- Tested in Chrome and Firefox. Safari is untested.
+How the layout works inside, and what to watch when changing it, is in [NOTES.md](NOTES.md).
