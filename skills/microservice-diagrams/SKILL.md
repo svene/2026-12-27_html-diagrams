@@ -56,8 +56,10 @@ Follow the calls from each incoming port to the outgoing ports by reading the co
 like calls: events within the application, and interfaces with their implementation. Injecting something is not using it:
 draw a line for a call.
 
-- Leave out parts that only pass through or map data.
-- If the entry class does the work itself, that class is the part.
+- The **entry class** (it receives the request, message or timer) is a part, also when it only passes the call on: port →
+  entry class → the parts it calls. Only an overview leaves entry classes out, and says so on the page.
+- Leave out other classes that only pass through or map data.
+- An entry class merges the lines of its ports. Record in the inventory which port reaches which part; the overview needs it.
 - For a landscape, match producer and consumer by topic name, and caller and endpoint by configured URL and path. A topic or
   call whose other side is not in the given projects gets an `external` service only if code, configuration or documentation
   names it. Otherwise report it.

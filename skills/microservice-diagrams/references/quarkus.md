@@ -63,5 +63,7 @@ to a port.
 
 ## Parts
 
-Usually the `@ApplicationScoped` classes that contain the business logic. Resources, consumers, mappers, repositories and
-clients are the ports' own code and get no box, unless the logic is in them.
+- The entry classes: resources, consumers, classes with `@Scheduled` or a startup observer.
+- The `@ApplicationScoped` classes that contain the business logic.
+- Repositories and clients are the outgoing ports' own code and get no box, unless business logic is in them. Mappers get
+  none. What the framework does for a channel (dead-letter topic, schema registry) leads from the port, not from the class.
