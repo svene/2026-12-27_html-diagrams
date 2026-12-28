@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop: parts with sections</title>
+<link rel="stylesheet" href="../lib/microservice-page.css">
+<script src="../lib/microservice-whitebox.js" defer></script>
+</head>
+<body>
+<h1>Shop: parts with sections</h1>
+<p>A part can have a section per method, each with lines of its own. That shows which endpoint ends up in which method.
+   Hover over an endpoint or a section to follow just its way, or over the title of a part to follow all of its sections.</p>
+
+<microservice-whitebox name="Shop" note="Team Checkout">
+  <inbound-rest method="GET" path="/cart" system="Browser" to="receive-cart"></inbound-rest>
+  <inbound-rest method="POST" path="/cart/items" system="Browser" to="receive-pick"></inbound-rest>
+  <inbound-rest method="POST" path="/checkout" system="Browser" to="receive-checkout"></inbound-rest>
+  <inbound-rest method="GET" path="/purchases" system="Browser" to="receive-purchases"></inbound-rest>
+  <inbound-port type="timer" name="expire carts" note="every 30 s" to="expiry"></inbound-port>
+
+  <service-part name="ShopReceiver">
+    <part-section id="receive-cart" name="cart" to="cart-content"></part-section>
+    <part-section id="receive-pick" name="pick" to="cart-pick"></part-section>
+    <part-section id="receive-checkout" name="checkout" to="cart-checkout"></part-section>
+    <part-section id="receive-purchases" name="purchases" to="purchase-list"></part-section>
+  </service-part>
+  <service-part id="expiry" name="CartExpiryReceiver" to="cart-expire"></service-part>
+
+  <service-part name="CartHandler">
+    <part-section id="cart-content" name="content" to="carts"></part-section>
+    <part-section id="cart-pick" name="pick" note="reserves stock" to="carts stock"></part-section>
+    <part-section id="cart-checkout" name="checkout" to="carts purchase-record"></part-section>
+    <part-section id="cart-expire" name="expire" note="releases stock" to="carts stock"></part-section>
+  </service-part>
+  <service-part name="PurchaseHandler">
+    <part-section id="purchase-record" name="record" to="purchases completed"></part-section>
+    <part-section id="purchase-list" name="list" to="purchases"></part-section>
+  </service-part>
+
+  <outbound-port id="carts" type="SQL" name="cart" system="PostgreSQL"></outbound-port>
+  <outbound-port id="stock" type="SQL" name="stock" system="PostgreSQL"></outbound-port>
+  <outbound-port id="purchases" type="SQL" name="purchase" system="PostgreSQL"></outbound-port>
+  <outbound-kafka id="completed" topic="purchase.completed"></outbound-kafka>
+</microservice-whitebox>
+</body>
+</html>

@@ -36,11 +36,12 @@ diagram. Hover or Tab highlights everything that leads to a box and everything i
 | `inbound-port`, `outbound-port` | `type`, `name` | anything else: database, timer, S3, gRPC, ... |
 | | `system` | optional, drawn outside |
 | `service-part` | `name` | a box inside the microservice |
+| `part-section` | `name` | a row inside a `service-part`, for example a method, with lines of its own |
 | `cron-job` | `name`, `schedule` | a scheduled job outside that calls the microservice |
 | | `to` | ids of the inbound ports it calls |
-| all ports and parts | `note` | small extra text |
+| all ports, parts and sections | `note` | small extra text |
 | | `id` | needed wherever a `to` refers to it |
-| inbound ports and parts | `to` | ids of parts and outbound ports, separated by spaces or commas |
+| inbound ports, parts and sections | `to` | ids of parts, sections and outbound ports, separated by spaces or commas |
 
 - A cron job outside the service calls an inbound port by its id. For a timer inside the service, use
   `<inbound-port type="timer" ...>` instead:
@@ -49,6 +50,19 @@ diagram. Hover or Tab highlights everything that leads to a box and everything i
   <cron-job name="nightly-cleanup" schedule="0 2 * * *" to="cleanup"></cron-job>
   <inbound-rest id="cleanup" method="POST" path="/jobs/cleanup" to="service"></inbound-rest>
   ```
+- Sections show which way through a part belongs together: which endpoint reaches which method, and what that method
+  calls. They are drawn in the order of the HTML:
+
+  ```html
+  <inbound-rest method="POST" path="/orders" to="receive-create"></inbound-rest>
+  <service-part name="OrderReceiver">
+    <part-section id="receive-create" name="create" to="handler"></part-section>
+    <part-section id="receive-cancel" name="cancel" to="handler"></part-section>
+  </service-part>
+  ```
+
+  Hovering a section follows only its own lines, hovering the title of the part follows all sections. A line from or to
+  the part itself ends at the title and counts for all of its sections.
 - Ids are looked up within their own diagram.
 - Ports on the same side with the same `topic` or `system` share one box outside.
 - Mistakes (unknown ids, unconnected ports, a missing topic, ...) are listed above the diagram.
@@ -64,5 +78,6 @@ Light and dark follow the page's `color-scheme`.
 - `examples/whitebox-02-order.html`: shared systems outside, and a part that starts by itself
 - `examples/whitebox-03-event-processor.html`: Kafka only, with a retry loop and a dead-letter topic
 - `examples/whitebox-04-large.html`: 13 parts and 16 ports, cron jobs that call REST endpoints, with `fit`
+- `examples/whitebox-05-sections.html`: parts with a section per method
 
 How the layout works inside, and what to watch when changing it, is in [NOTES.md](NOTES.md).

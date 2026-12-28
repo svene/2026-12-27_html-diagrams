@@ -1,5 +1,6 @@
 // Runs the layout on random microservices and checks the result.   node test/whitebox-layout-fuzz.mjs
-// Checks: boxes don't overlap, no line runs through a box, lines end on their boxes, no line is missing,
+// Checks: boxes don't overlap, no line runs through a box, lines end on their boxes and on
+// the right section, no line is missing,
 // duplicated or doubles back, ports sit on the border, parts are inside it, topics and systems outside.
 import fs from 'node:fs';
 
@@ -17,11 +18,23 @@ function randomMicroservice() {
   const make = (kind, count, h) => Array.from({ length: count }, (_, i) =>
     ({ id: kind + i, kind, w: 60 + random(200), h: h + random(30) }));
   const ins = make('in', random(8), 26), parts = make('part', random(10), 36), outs = make('out', random(8), 26);
+  // Some parts have sections: the first row is the title, the others have ids of their own.
+  for (const p of parts) if (random(2)) {
+    let y = 1;
+    p.rows = Array.from({ length: 2 + random(5) }, (_, i) => {
+      const row = { id: i ? `${p.id}.${i}` : p.id, y, h: 24 + random(40) };
+      y += row.h;
+      return row;
+    });
+    p.h = y + 1;
+  }
+  const rowsOf = n => (n.rows ?? [n]).map(({ id }) => ({ id, node: n }));
+  const partRows = parts.flatMap(rowsOf);
   const sources = ins.length ? make('source', random(5), 26) : [], targets = outs.length ? make('target', random(5), 26) : [];
   const links = [];
-  const connect = (a, bs) => { for (const b of bs) if (a !== b) links.push({ from: a.id, to: b.id }); };
-  for (const n of ins) connect(n, pick([...parts, ...parts, ...outs], random(3)));
-  for (const n of parts) connect(n, pick([...parts, ...outs], random(4)));
+  const connect = (a, bs) => { for (const b of bs) if ((a.node ?? a) !== (b.node ?? b)) links.push({ from: a.id, to: b.id }); };
+  for (const n of ins) connect(n, pick([...partRows, ...partRows, ...outs], random(3)));
+  for (const n of partRows) connect(n, pick([...partRows, ...outs], random(4)));
   for (const n of sources) connect(n, pick(ins, 1 + random(2)));
   for (const n of targets) for (const p of pick(outs, 1 + random(2))) connect(p, [n]);
   return { nodes: [...sources, ...ins, ...parts, ...outs, ...targets], links, header: { w: 80 + random(300), h: 50 } };
@@ -54,6 +67,7 @@ for (let run = 0; run < runs; run++) {
   const t0 = performance.now();
   const result = layout(nodes, links, header);
   maxMs = Math.max(maxMs, performance.now() - t0);
+  const rows = new Map(nodes.flatMap(n => (n.rows ?? [{ id: n.id, y: 0, h: n.h }]).map(row => [row.id, { ...row, node: n.id }])));
   const { box, width, height } = result, boxes = [...result.nodes];
 
   for (const b of [box, ...result.nodes.values()]) {
@@ -80,8 +94,8 @@ for (let run = 0; run < runs; run++) {
       if (points.some(([x, y]) => x > b.x + 1 && x < b.x + b.w - 1 && y > b.y + 1 && y < b.y + b.h - 1)) fail('line through box');
     }
     for (const [[x, y], id] of [[points[0], e.from], [points.at(-1), e.to]]) {
-      const n = result.nodes.get(id);
-      if (y < n.y || y > n.y + n.h || Math.min(Math.abs(x - n.x), Math.abs(x - n.x - n.w)) > 1) fail('line end off box');
+      const row = rows.get(id), n = result.nodes.get(row.node), top = n.y + row.y;
+      if (y < top || y > top + row.h || Math.min(Math.abs(x - n.x), Math.abs(x - n.x - n.w)) > 1) fail('line end off box');
     }
   }
 }

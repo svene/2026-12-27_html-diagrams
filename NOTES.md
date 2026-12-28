@@ -15,9 +15,9 @@ layout, and these functions still correspond. **A fix in one is probably needed 
 
 | Function | Does | Difference |
 |---|---|---|
-| `orderLayers` | reorders within columns to reduce crossings | none, keep it identical |
+| `orderLayers` | reorders within columns to reduce crossings | the whitebox also counts the rows of a box, and after a swap only compares the lines of the two boxes (faster, same result) |
 | `edgePath` | SVG path per line | none, keep it the same |
-| `assignPorts` | spreads line ends along the sides of a box | the landscape bundles the lines of a topic or call |
+| `assignPorts` | spreads line ends along the sides of a box | the landscape bundles the lines of a topic or call; the whitebox spreads them per row |
 | `assignY` | final y positions | the whitebox also computes the top and bottom of the microservice |
 | `assignX` | final x positions | the whitebox also computes its left and right border |
 
@@ -72,13 +72,13 @@ Known limits:
 
 ## Whitebox
 
-`layout(nodes, links, header)`; `header` is the size of the title. The columns are fixed except for the parts:
+`layout(nodes, links, header)`; `header` is the size of the title. A node may have `rows`, and links name nodes or rows. The columns are fixed except for the parts:
 
 | Column | Node kind | Elements |
 |---|---|---|
 | 1 | `source` | `cron-job`, and the topics and systems of inbound ports |
 | 2 | `in` | `inbound-rest`, `inbound-kafka`, `inbound-port` |
-| 3 and up | `part` | `service-part`, in as many columns as needed |
+| 3 and up | `part` | `service-part` with its `part-section`s, in as many columns as needed |
 | second to last | `out` | `outbound-rest`, `outbound-kafka`, `outbound-port` |
 | last | `target` | topics and systems of outbound ports |
 
@@ -101,13 +101,17 @@ Decisions:
   ports on the same side with the same value share one. A topic that is both consumed and produced appears on both sides.
 - **Cron jobs are elements**, because they have a name and a schedule and choose their ports with `to`. They are ordinary
   `source` nodes, so the layout has no special case for them.
-- **Hover follows the whole way of the data**, upstream and downstream, not only the direct neighbours.
+- **Sections are rows of their part, not nodes.** `layout` moves only whole boxes; a row just says where on the box a line
+  attaches (`anchors`). The title is a row as well, for the lines of the part itself. The rows keep the order of the HTML,
+  so an unfortunate order there costs crossings.
+- **Hover follows the whole way of the data**, upstream and downstream, not only the direct neighbours. Within a part it
+  stays in the section it arrives at; lines at the title count for all sections (`linesOf`).
 - **Lines have a halo** in the background colour, so that a line visibly passes over another one. Lines outside the border need
   the page colour instead (`isOutside`).
 
 Pitfalls:
 
-- Drawing overwrites the inline `style` of ports, parts and cron jobs. Style them with the `--mw-*` variables.
+- Drawing overwrites the inline `style` of ports, parts, sections and cron jobs. Style them with the `--mw-*` variables.
 - The boxes for topics and systems are created again on every redraw, so don't keep references to them.
 - An element class can be registered only once, hence the empty subclasses in `customElements.define`.
 
@@ -122,7 +126,8 @@ Known limits:
 
 - Many parts in a row get wide; `fit` then makes the text small.
 - Lines have no labels, and the layout only runs left to right.
-- Parts cannot contain other parts.
+- Parts can contain sections, but not other parts, and sections cannot contain anything.
+- Lines between sections of the same part are not possible.
 
 ## Possible extensions (none decided)
 

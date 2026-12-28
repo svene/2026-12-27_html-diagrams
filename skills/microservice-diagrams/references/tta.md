@@ -17,12 +17,13 @@ scaffolder files. Go by the roles, and report where the code deviates only if it
 | any class | `lib-<technology>`, `e2e-*` | not drawn |
 | configuration | `app-server` | topics, URLs, datasources |
 
-- A detailed whitebox thus reads port → Receiver → Handler → SPI → port. An overview leaves out Receivers and SPIs, and says
+- A detailed whitebox thus reads port → Receiver → Handler → SPI → port. Receivers and Handlers with several methods have
+  sections, SPIs have none. An overview leaves out Receivers and SPIs, and says
   so on the page.
 - One Service class can implement several SPIs, and an SPI can have several Services, one per supplier for example. Follow
   each SPI to all its Services.
 - **`*EventReceiver`, or a Receiver with `@Observes`**, receives an event from the core. If it calls a Handler, draw a line from
-  the part that fires the event to that Handler; this Receiver has no port, so it gets no box. If it only signals open
+  the method that fires the event to the Handler method it calls; this Receiver has no port, so it gets no box. If it only signals open
   pages, draw the class that sends the signals as a part behind the SSE port and say on the page that events feed it.
 - **A Receiver with `@Scheduled`** is a timer port.
 - **`external-*`** runs in the same process in development, so its endpoints, channels and timers appear in the same searches and

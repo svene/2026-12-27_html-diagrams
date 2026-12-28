@@ -14,7 +14,7 @@ The diagrams are custom elements: the page says what is connected, the scripts c
 From the diagram repo, read before writing a page:
 
 - `WHITEBOX.md` or `LANDSCAPE.md`: all elements and attributes
-- one page in `examples/`: `whitebox-02-order.html` or `landscape-05-rest-calls-and-whiteboxes.html`
+- one page in `examples/`: `whitebox-05-sections.html` or `landscape-05-rest-calls-and-whiteboxes.html`
 
 A diagram is a claim about the code. Draw only what you found in code or configuration, and leave the changes uncommitted
 for the user to review.
@@ -59,7 +59,12 @@ draw a line for a call.
 - The **entry class** (it receives the request, message or timer) is a part, also when it only passes the call on: port →
   entry class → the parts it calls. Only an overview leaves entry classes out, and says so on the page.
 - Leave out other classes that only pass through or map data.
-- An entry class merges the lines of its ports. Record in the inventory which port reaches which part; the overview needs it.
+- Trace **per method**: record in the inventory which port reaches which method, and what that method calls, including through
+  private helpers. In a detailed whitebox, a part whose lines arrive at or leave from more than one method gets a
+  `part-section` per such method, named like the method; ports and `to` then name sections. That keeps it visible which
+  endpoint goes where. A part with one such method stays plain, and so does an interface in front of
+  an outgoing port.
+- A method that calls another one of its own class gets the lines of both.
 - For a landscape, match producer and consumer by topic name, and caller and endpoint by configured URL and path. A topic or
   call whose other side is not in the given projects gets an `external` service only if code, configuration or documentation
   names it. Otherwise report it.
@@ -96,7 +101,7 @@ of an overview and say so on the page.
    `google-chrome --headless --window-size=1800,1400 --screenshot=<scratch>/x.png file://<page>`. The scripts list mistakes
    above the diagram; there must be none. If the picture is hard to follow, go back to step 5.
 2. **Content**: go through the inventory entry by entry. Each one is on the page, in a named group, or named under "not
-   drawn". Then go the other way: each port, part and `to` on the page has its place in the code.
+   drawn". Then go the other way: each port, part, section and `to` on the page has its place in the code.
 
 ## 8. Report
 
