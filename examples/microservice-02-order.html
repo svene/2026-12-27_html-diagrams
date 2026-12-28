@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order service: REST, Kafka and a database</title>
+<link rel="stylesheet" href="microservice-page.css">
+<script src="../microservice-diagram.js" defer></script>
+</head>
+<body>
+<h1>Order service: REST, Kafka and a database</h1>
+<p>Several ways in and out. Pricing is called over REST, and both of its endpoints share one box outside.
+   The outbox relay has no inbound port: it is started by its own timer.</p>
+
+<microservice-diagram name="Order" note="Team Checkout">
+  <inbound-rest method="POST" path="/orders" to="commands" system="Web shop"></inbound-rest>
+  <inbound-rest method="PATCH" path="/orders/{id}" to="commands" system="Web shop"></inbound-rest>
+  <inbound-rest method="GET" path="/orders/{id}" to="queries" system="Web shop"></inbound-rest>
+  <inbound-kafka topic="payment.completed" to="saga"></inbound-kafka>
+  <inbound-kafka topic="stock.rejected" to="saga"></inbound-kafka>
+
+  <service-part id="commands" name="OrderCommands" note="validates, calculates" to="prices repository"></service-part>
+  <service-part id="queries" name="OrderQueries" to="repository"></service-part>
+  <service-part id="saga" name="OrderSaga" note="state machine" to="repository"></service-part>
+  <service-part id="prices" name="PricingClient" note="cache, retry" to="price discount"></service-part>
+  <service-part id="repository" name="OrderRepository" to="db"></service-part>
+  <service-part id="relay" name="OutboxRelay" note="every second" to="outbox created cancelled"></service-part>
+
+  <outbound-rest id="price" method="GET" path="/prices/{sku}" system="Pricing"></outbound-rest>
+  <outbound-rest id="discount" method="POST" path="/discounts" system="Pricing"></outbound-rest>
+  <outbound-port id="db" type="SQL" name="orders" system="PostgreSQL"></outbound-port>
+  <outbound-port id="outbox" type="SQL" name="outbox" system="PostgreSQL"></outbound-port>
+  <outbound-kafka id="created" topic="order.created"></outbound-kafka>
+  <outbound-kafka id="cancelled" topic="order.cancelled"></outbound-kafka>
+</microservice-diagram>
+</body>
+</html>

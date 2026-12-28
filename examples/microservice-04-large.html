@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory service: larger example</title>
+<link rel="stylesheet" href="microservice-page.css">
+<script src="../microservice-diagram.js" defer></script>
+</head>
+<body>
+<h1>Inventory service: larger example</h1>
+<p>Hover over a port to see which parts and outbound ports it reaches, or over an outbound port to see what leads to it.</p>
+<p>
+  <label><input type="checkbox" checked onchange="document.querySelector('microservice-diagram').toggleAttribute('fit', this.checked)"> Fit to window</label>
+</p>
+
+<microservice-diagram name="Inventory" note="Team Logistics, Quarkus" fit>
+  <inbound-rest method="GET" path="/stock/{sku}" to="stock-resource"></inbound-rest>
+  <inbound-rest method="PUT" path="/stock/{sku}" to="stock-resource"></inbound-rest>
+  <inbound-rest method="POST" path="/reservations" to="reservation-resource"></inbound-rest>
+  <inbound-rest method="DELETE" path="/reservations/{id}" to="reservation-resource"></inbound-rest>
+  <inbound-kafka topic="order.created" to="order-consumer"></inbound-kafka>
+  <inbound-kafka topic="order.cancelled" to="order-consumer"></inbound-kafka>
+  <inbound-kafka topic="goods.received" to="goods-consumer"></inbound-kafka>
+  <inbound-port type="cron" name="nightly" to="stocktake"></inbound-port>
+
+  <service-part id="stock-resource" name="StockResource" to="stock"></service-part>
+  <service-part id="reservation-resource" name="ReservationResource" to="reservations"></service-part>
+  <service-part id="order-consumer" name="OrderConsumer" to="reservations"></service-part>
+  <service-part id="goods-consumer" name="GoodsConsumer" to="stock"></service-part>
+  <service-part id="stocktake" name="StocktakeJob" to="stock report"></service-part>
+
+  <service-part id="reservations" name="ReservationService" note="reserve, release, expire" to="stock reservation-repo publisher"></service-part>
+  <service-part id="stock" name="StockService" note="levels per warehouse" to="stock-repo cache publisher reorder"></service-part>
+  <service-part id="reorder" name="ReorderPolicy" to="supplier-client"></service-part>
+
+  <service-part id="reservation-repo" name="ReservationRepository" to="reservations-table"></service-part>
+  <service-part id="stock-repo" name="StockRepository" to="stock-table"></service-part>
+  <service-part id="publisher" name="EventPublisher" to="stock-changed stock-rejected"></service-part>
+  <service-part id="supplier-client" name="SupplierClient" to="purchase"></service-part>
+
+  <outbound-port id="reservations-table" type="SQL" name="reservations" system="PostgreSQL"></outbound-port>
+  <outbound-port id="stock-table" type="SQL" name="stock" system="PostgreSQL"></outbound-port>
+  <outbound-port id="cache" type="cache" name="stock levels" system="Redis"></outbound-port>
+  <outbound-kafka id="stock-changed" topic="stock.changed"></outbound-kafka>
+  <outbound-kafka id="stock-rejected" topic="stock.rejected"></outbound-kafka>
+  <outbound-rest id="purchase" method="POST" path="/purchase-orders" system="Supplier gateway"></outbound-rest>
+  <outbound-port id="report" type="S3" name="stocktake.csv" system="Reports bucket"></outbound-port>
+</microservice-diagram>
+</body>
+</html>

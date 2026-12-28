@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment service: basics</title>
+<link rel="stylesheet" href="microservice-page.css">
+<script src="../microservice-diagram.js" defer></script>
+</head>
+<body>
+<h1>Payment service: basics</h1>
+<p>One REST endpoint and one topic come in on the left, one topic and a database go out on the right.
+   Hover over a box or a line (or use the Tab key) to follow the data through the service.</p>
+
+<microservice-diagram name="Payment" note="Team Finance">
+  <inbound-rest method="POST" path="/refunds" to="refunds"></inbound-rest>
+  <inbound-kafka topic="order.created" to="payments"></inbound-kafka>
+
+  <service-part id="refunds" name="RefundService" to="repository"></service-part>
+  <service-part id="payments" name="PaymentService" to="repository completed"></service-part>
+  <service-part id="repository" name="PaymentRepository" to="db"></service-part>
+
+  <outbound-port id="db" type="SQL" name="payments" system="PostgreSQL"></outbound-port>
+  <outbound-kafka id="completed" topic="payment.completed"></outbound-kafka>
+</microservice-diagram>
+</body>
+</html>
