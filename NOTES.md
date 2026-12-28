@@ -17,7 +17,7 @@ layout, and these functions still correspond. **A fix in one is probably needed 
 |---|---|---|
 | `orderLayers` | reorders within columns to reduce crossings | none, keep it identical |
 | `edgePath` | SVG path per line | none, keep it the same |
-| `assignPorts` | spreads line ends along the sides of a box | the landscape bundles the lines of a topic |
+| `assignPorts` | spreads line ends along the sides of a box | the landscape bundles the lines of a topic or call |
 | `assignY` | final y positions | the whitebox also computes the top and bottom of the microservice |
 | `assignX` | final x positions | the whitebox also computes its left and right border |
 
@@ -46,24 +46,29 @@ layout, and these functions still correspond. **A fix in one is probably needed 
 
 ## Landscape
 
-`layout(services, topics)`, steps in order:
+`layout(services, connectors)`; a connector is a Kafka topic or a REST call. Steps in order:
 
 | Function | Does |
 |---|---|
 | `assignServiceLayers` | service columns by longest path; edges that close a cycle are ignored and so run backwards |
-| `topicLayer` | puts each topic in a gap between columns |
+| `connectorLayer` | puts each connector in a gap between columns |
 | `connect` (inside `layout`) | adds the lanes |
 | `orderLayers`, `assignPorts`, `assignY`, `assignX`, `edgePath` | see above |
 
-- **Topics are nodes in the layout**, not labels on lines. Labels therefore never overlap, and fan-out, backward events and
-  self-consumption need no special cases.
+- **Topics and REST calls are nodes in the layout**, not labels on lines. Labels therefore never overlap, and fan-out, backward events and
+  self-consumption need no special cases. The layout doesn't know which of the two a connector is; only `#read` and
+  the styles do. A caller counts as producer, the called service as consumer, so callers end up left of what they call.
+- **`href` is a real link** in the shadow DOM of `micro-service`, stretched over the box, not a click handler. Opening in a
+  new tab and the keyboard therefore work. The link takes the focus, so the service itself then has no `tabindex`.
+  The price: text in such a box can't be selected.
 - A service that consumes its own topic has two lines between the same two nodes. Use the edge's own `steps`; don't look
   a segment up by its end nodes.
 
 Known limits:
 
 - Long event chains get wide; `fit` then makes the text small.
-- Only Kafka connections are drawn, and the layout only runs left to right.
+- The layout only runs left to right.
+- A REST call ends at the service, not at the row of the called endpoint.
 
 ## Whitebox
 
@@ -121,10 +126,8 @@ Known limits:
 
 ## Possible extensions (none decided)
 
-- Landscape: REST calls between services, in a different line style. They would need a node or label of their own in the layout.
 - Landscape: grouping or colouring services by team or domain.
 - Whitebox: grouping parts, for example by layer or module.
-- Both: a click on a service in the landscape opens its whitebox.
 - Both: extra topic details such as schema, partitions or dead-letter topics.
 - Both: generating the HTML from real sources (AsyncAPI, OpenAPI, application configuration).
 - Both: top-to-bottom layout, zoom and pan, SVG or PNG export.

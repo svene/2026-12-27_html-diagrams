@@ -11,6 +11,7 @@
 <h1>Order service: REST, Kafka and a database</h1>
 <p>Several ways in and out. Pricing is called over REST, and both of its endpoints share one box outside.
    The outbox relay has no inbound port: it is started by its own timer.</p>
+<p><a href="landscape-05-rest-calls-and-whiteboxes.html">Back to the landscape</a></p>
 
 <microservice-whitebox name="Order" note="Team Checkout">
   <inbound-rest method="POST" path="/orders" to="commands" system="Web shop"></inbound-rest>

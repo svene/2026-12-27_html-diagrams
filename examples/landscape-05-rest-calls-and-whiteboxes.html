@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REST calls and whiteboxes</title>
+<link rel="stylesheet" href="../lib/microservice-page.css">
+<script src="../lib/microservice-landscape.js" defer></script>
+</head>
+<body>
+<h1>REST calls and whiteboxes</h1>
+<p>Solid lines are Kafka topics, dashed lines are REST calls: the dot marks the caller, the arrowhead the called service.
+   Click a service with a small box icon to open its whitebox.</p>
+
+<microservice-landscape>
+  <micro-service id="shop" name="Web shop" external></micro-service>
+  <micro-service id="order" name="Order" note="Team Checkout" href="whitebox-02-order.html">
+    <rest-endpoint method="POST" path="/orders"></rest-endpoint>
+    <rest-endpoint method="GET" path="/orders/{id}"></rest-endpoint>
+    <rest-endpoint method="PATCH" path="/orders/{id}"></rest-endpoint>
+  </micro-service>
+  <micro-service id="pricing" name="Pricing" note="Team Assortment">
+    <rest-endpoint method="GET" path="/prices/{sku}"></rest-endpoint>
+    <rest-endpoint method="POST" path="/discounts"></rest-endpoint>
+  </micro-service>
+  <micro-service id="payment" name="Payment" note="Team Finance" href="whitebox-01-basic.html">
+    <rest-endpoint method="POST" path="/refunds"></rest-endpoint>
+  </micro-service>
+  <micro-service id="inventory" name="Inventory" note="Team Logistics" href="whitebox-04-large.html">
+    <rest-endpoint method="GET" path="/stock/{sku}"></rest-endpoint>
+    <rest-endpoint method="POST" path="/reservations"></rest-endpoint>
+  </micro-service>
+
+  <!-- no method: several endpoints in one line -->
+  <rest-call path="/orders" from="shop" to="order"></rest-call>
+  <rest-call method="GET" path="/prices/{sku}" from="order" to="pricing"></rest-call>
+  <rest-call method="POST" path="/discounts" from="order" to="pricing"></rest-call>
+
+  <kafka-topic name="order.created" from="order" to="payment inventory"></kafka-topic>
+  <kafka-topic name="payment.completed" from="payment" to="order"></kafka-topic>
+  <kafka-topic name="stock.rejected" from="inventory" to="order"></kafka-topic>
+</microservice-landscape>
+</body>
+</html>

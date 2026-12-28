@@ -1,4 +1,4 @@
-// Runs the layout on random landscapes and checks the result.   node test/landscape-layout-fuzz.mjs
+// Runs the layout on random landscapes (a topic stands for a REST call too) and checks the result.   node test/landscape-layout-fuzz.mjs
 // Checks: boxes don't overlap, no line runs through a box, lines end on their service,
 // no line is missing, duplicated or doubles back.
 import fs from 'node:fs';

@@ -14,6 +14,7 @@
 <p>
   <label><input type="checkbox" checked onchange="document.querySelector('microservice-whitebox').toggleAttribute('fit', this.checked)"> Fit to window</label>
 </p>
+<p><a href="landscape-05-rest-calls-and-whiteboxes.html">Back to the landscape</a></p>
 
 <microservice-whitebox name="Inventory" note="Team Logistics, Quarkus" fit>
   <inbound-rest method="GET" path="/stock/{sku}" to="stock-resource"></inbound-rest>

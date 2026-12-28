@@ -4,7 +4,7 @@ Custom elements for drawing microservices. You write HTML that says what is conn
 
 | Diagram | Shows | Documentation |
 |---|---|---|
-| Landscape | several microservices, their REST endpoints and the Kafka topics that connect them | [LANDSCAPE.md](LANDSCAPE.md) |
+| Landscape | several microservices, their REST endpoints, and the Kafka topics and REST calls that connect them; a click can open a service's whitebox | [LANDSCAPE.md](LANDSCAPE.md) |
 | Whitebox | the inside of one microservice: incoming ports, inner parts, outgoing ports | [WHITEBOX.md](WHITEBOX.md) |
 
 ## Use
