@@ -284,7 +284,9 @@
   const INBOUND = ['inbound-rest', 'inbound-kafka', 'inbound-port'];
   const OUTBOUND = ['outbound-rest', 'outbound-kafka', 'outbound-port'];
   const kindOf = el => (INBOUND.includes(el.localName) ? 'in' : OUTBOUND.includes(el.localName) ? 'out'
-    : el.localName === 'service-part' ? 'part' : null);
+    : el.localName === 'service-part' ? 'part' : el.localName === 'cron-job' ? 'source' : null);
+  /** What the "to" of each kind may lead to. */
+  const LEADS_TO = { source: ['in'], in: ['part', 'out'], part: ['part', 'out'] };
 
   class ShadowElement extends HTMLElement {
     constructor() {
@@ -341,6 +343,20 @@
       #name { font-size: 13.5px; font-weight: 600; line-height: 1.35; }
       #note { font-size: 12px; line-height: 1.4; color: ${MUTED}; }
       #note:empty { display: none; }`;
+  }
+
+  /** A scheduled job outside the microservice that calls its inbound ports. */
+  class CronJob extends ShadowElement {
+    static observedAttributes = ['name', 'schedule'];
+    static html = '<div><span id="type">Cron</span> <span id="name"></span></div><div id="schedule"></div>';
+    static css = `
+      :host { display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; width: max-content;
+              padding: 4px 12px; font: 13px/1.4 ${FONT}; white-space: nowrap; color: ${TEXT}; background: ${PAGE};
+              border: 1.5px dashed ${BORDER}; border-radius: 6px; }
+      :host(:focus-visible) { outline: 3px solid ${KAFKA}; outline-offset: 2px; }
+      #type { margin-right: 4px; font: 700 12px/1.4 ${MONO}; text-transform: uppercase; color: ${MUTED}; }
+      #schedule { font: 12px/1.4 ${MONO}; color: ${MUTED}; }
+      #schedule:empty { display: none; }`;
   }
 
   class MicroserviceDiagram extends ShadowElement {
@@ -411,7 +427,7 @@
     connectedCallback() {
       this.#changes.observe(this, {
         childList: true, subtree: true, attributes: true,
-        attributeFilter: ['id', 'name', 'note', 'to', 'method', 'path', 'topic', 'type', 'system', 'fit'],
+        attributeFilter: ['id', 'name', 'note', 'to', 'method', 'path', 'topic', 'type', 'system', 'schedule', 'fit'],
       });
       this.#sizes.observe(this);
       this.#schedule();
@@ -462,7 +478,7 @@
       };
       for (const el of this.children) {
         const kind = kindOf(el);
-        if (!kind) { problems.push(`<${el.localName}> is not a port or part.`); el.style.visibility = 'hidden'; continue; }
+        if (!kind) { problems.push(`<${el.localName}> is not a port, part or cron job.`); el.style.visibility = 'hidden'; continue; }
         const node = { id: `n${nodes.length}`, el, kind };
         el.style.cssText = '';
         nodes.push(node);
@@ -478,20 +494,20 @@
         }
         for (const id of refs) {
           const target = byId.get(id);
-          const reason = !target ? 'is not the id of a part or outbound port'
-            : target === node ? 'is the element itself'
-            : target.kind === 'in' ? 'is an inbound port' : null;
+          const reason = target === node ? 'is the element itself'
+            : LEADS_TO[node.kind].includes(target?.kind) ? null
+            : `is not the id of ${node.kind === 'source' ? 'an inbound port' : 'a part or outbound port'}`;
           if (reason) problems.push(`${describe(node.el)}: to="${id}" ${reason}.`);
-          else links.push({ from: node.id, to: target.id });
+          else links.push({ from: node.id, to: target.id, isOutside: node.kind === 'source' });
         }
       }
       for (const { id, el, kind } of nodes) {
-        if (kind !== 'part' && !links.some(l => l.from === id || l.to === id)) problems.push(`${describe(el)} is not connected.`);
+        if (kind !== 'part' && !links.some(l => (kind === 'out' ? l.to : l.from) === id)) problems.push(`${describe(el)} is not connected.`);
       }
 
       // Topics and systems outside the microservice. Ports on the same side share one.
       const outside = new Map();
-      for (const port of nodes.filter(n => n.kind !== 'part')) {
+      for (const port of nodes.filter(n => n.kind === 'in' || n.kind === 'out')) {
         const isKafka = port.el.localName.endsWith('-kafka');
         const label = port.el.getAttribute(isKafka ? 'topic' : 'system');
         if (!label) {
@@ -507,7 +523,8 @@
           outside.set(key, { id: `o${outside.size}`, el, kind });
         }
         const { id } = outside.get(key);
-        links.push(kind === 'source' ? { from: id, to: port.id, isKafka } : { from: port.id, to: id, isKafka });
+        links.push(kind === 'source' ? { from: id, to: port.id, isKafka, isOutside: true }
+          : { from: port.id, to: id, isKafka, isOutside: true });
       }
       this.$('#outside').replaceChildren(...[...outside.values()].map(n => n.el));
       nodes.push(...outside.values());
@@ -532,7 +549,7 @@
       };
       this.#edges = edges.map(({ from, to, d }, i) => ({
         from, to,
-        halo: path(d, `halo${'isKafka' in links[i] ? ' crosses-page' : ''}`, i),
+        halo: path(d, `halo${links[i].isOutside ? ' crosses-page' : ''}`, i),
         line: path(d, `line${links[i].isKafka ? ' kafka' : ''}`, i),
       }));
       // Source by source, halos first: a line crossing a line from elsewhere visibly passes over it.
@@ -572,5 +589,6 @@
   customElements.define('inbound-port', class extends OtherPort {});
   customElements.define('outbound-port', class extends OtherPort {});
   customElements.define('service-part', ServicePart);
+  customElements.define('cron-job', CronJob);
   customElements.define('microservice-diagram', MicroserviceDiagram);
 })();

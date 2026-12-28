@@ -9,7 +9,8 @@
 </head>
 <body>
 <h1>Inventory service: larger example</h1>
-<p>Hover over a port to see which parts and outbound ports it reaches, or over an outbound port to see what leads to it.</p>
+<p>Hover over a port to see which parts and outbound ports it reaches, or over an outbound port to see what leads to it.
+   Two cron jobs outside the service call its REST endpoints; one of them calls two.</p>
 <p>
   <label><input type="checkbox" checked onchange="document.querySelector('microservice-diagram').toggleAttribute('fit', this.checked)"> Fit to window</label>
 </p>
@@ -22,13 +23,18 @@
   <inbound-kafka topic="order.created" to="order-consumer"></inbound-kafka>
   <inbound-kafka topic="order.cancelled" to="order-consumer"></inbound-kafka>
   <inbound-kafka topic="goods.received" to="goods-consumer"></inbound-kafka>
-  <inbound-port type="cron" name="nightly" to="stocktake"></inbound-port>
+  <inbound-rest id="start-stocktake" method="POST" path="/jobs/stocktake" to="job-resource"></inbound-rest>
+  <inbound-rest id="expire-reservations" method="POST" path="/jobs/expire-reservations" to="job-resource"></inbound-rest>
+
+  <cron-job name="nightly-cleanup" schedule="0 2 * * *" to="start-stocktake expire-reservations"></cron-job>
+  <cron-job name="month-end-stocktake" schedule="0 20 28 * *" to="start-stocktake"></cron-job>
 
   <service-part id="stock-resource" name="StockResource" to="stock"></service-part>
   <service-part id="reservation-resource" name="ReservationResource" to="reservations"></service-part>
   <service-part id="order-consumer" name="OrderConsumer" to="reservations"></service-part>
   <service-part id="goods-consumer" name="GoodsConsumer" to="stock"></service-part>
-  <service-part id="stocktake" name="StocktakeJob" to="stock report"></service-part>
+  <service-part id="job-resource" name="JobResource" to="stocktake reservations"></service-part>
+  <service-part id="stocktake" name="StocktakeService" to="stock report"></service-part>
 
   <service-part id="reservations" name="ReservationService" note="reserve, release, expire" to="stock reservation-repo publisher"></service-part>
   <service-part id="stock" name="StockService" note="levels per warehouse" to="stock-repo cache publisher reorder"></service-part>

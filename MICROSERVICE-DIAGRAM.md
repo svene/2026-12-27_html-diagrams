@@ -35,10 +35,19 @@ diagram. Hover or Tab highlights everything that leads to a box and everything i
 | `inbound-port`, `outbound-port` | `type`, `name` | anything else: database, timer, S3, gRPC, ... |
 | | `system` | optional, drawn outside |
 | `service-part` | `name` | a box inside the microservice |
+| `cron-job` | `name`, `schedule` | a scheduled job outside that calls the microservice |
+| | `to` | ids of the inbound ports it calls |
 | all ports and parts | `note` | small extra text |
 | | `id` | needed wherever a `to` refers to it |
 | inbound ports and parts | `to` | ids of parts and outbound ports, separated by spaces or commas |
 
+- A cron job outside the service calls an inbound port by its id. For a timer inside the service, use
+  `<inbound-port type="timer" ...>` instead:
+
+  ```html
+  <cron-job name="nightly-cleanup" schedule="0 2 * * *" to="cleanup"></cron-job>
+  <inbound-rest id="cleanup" method="POST" path="/jobs/cleanup" to="service"></inbound-rest>
+  ```
 - Ids are looked up within their own diagram.
 - Ports on the same side with the same `topic` or `system` share one box outside.
 - Mistakes (unknown ids, unconnected ports, a missing topic, ...) are listed above the diagram.
@@ -53,7 +62,7 @@ Light and dark follow the page's `color-scheme`.
 - `examples/microservice-01-basic.html`: REST and Kafka in, database and Kafka out
 - `examples/microservice-02-order.html`: shared systems outside, and a part that starts by itself
 - `examples/microservice-03-event-processor.html`: Kafka only, with a retry loop and a dead-letter topic
-- `examples/microservice-04-large.html`: 12 parts and 15 ports, with `fit`
+- `examples/microservice-04-large.html`: 13 parts and 16 ports, cron jobs that call REST endpoints, with `fit`
 
 ## Notes for extending
 

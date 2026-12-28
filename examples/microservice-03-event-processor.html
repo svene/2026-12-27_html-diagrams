@@ -10,12 +10,12 @@
 <body>
 <h1>Shipment tracker: Kafka only, with a retry loop</h1>
 <p>No REST endpoints. RetryHandler sends failed events back to Enricher, so one line runs backwards.
-   Events that keep failing go to a dead-letter topic.</p>
+   Events that keep failing go to a dead-letter topic. DelayDetector is started by a timer inside the service.</p>
 
 <microservice-diagram name="Shipment tracker" note="Team Logistics">
   <inbound-kafka topic="shipment.sent" note="group tracker" to="parser"></inbound-kafka>
   <inbound-kafka topic="carrier.scan" note="group tracker" to="parser"></inbound-kafka>
-  <inbound-port type="cron" name="every 5 min" to="delays"></inbound-port>
+  <inbound-port type="timer" name="every 5 min" to="delays"></inbound-port>
 
   <service-part id="parser" name="EventParser" to="enricher dead"></service-part>
   <service-part id="enricher" name="Enricher" note="adds the customer" to="tracker retry customer"></service-part>
